@@ -293,7 +293,14 @@
       "id": "dec24",
       "title": "December 24th",
       "subtitle": "After Youth Service",
-      "stops": []
+      "stops": [
+        {
+          "id": "smx2dbeai",
+          "name": "Lucaci",
+          "address": "3138 Sydney Way",
+          "city": "Castro Valley"
+        }
+      ]
     },
     {
       "id": "dec25",
