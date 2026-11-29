@@ -299,7 +299,14 @@
       "id": "dec25",
       "title": "December 25th",
       "subtitle": "After Evening Service",
-      "stops": []
+      "stops": [
+        {
+          "id": "smx2dat46",
+          "name": "Rauca Family- David and Rachel",
+          "address": "2708 Rio Seco Dr",
+          "city": "Bay Point"
+        }
+      ]
     }
   ]
 }
