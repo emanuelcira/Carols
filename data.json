@@ -350,16 +350,16 @@
           "city": "Moraga"
         },
         {
-          "id": "smx2dat46",
-          "name": "Rauca Family- David and Rachel",
-          "address": "2708 Rio Seco Dr",
-          "city": "Bay Point"
-        },
-        {
           "id": "smxnyzkoh",
           "name": "Lenuța Neagoe",
           "address": "1530 center ave",
           "city": "Martinez"
+        },
+        {
+          "id": "smx2dat46",
+          "name": "Rauca Family- David and Rachel",
+          "address": "2708 Rio Seco Dr",
+          "city": "Bay Point"
         }
       ]
     }
