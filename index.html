@@ -1471,6 +1471,8 @@
                 <label class="field"><span>Family / name</span><input name="name" required value="${escapeHtml(stop.name)}" autocomplete="off"></label>
                 <label class="field"><span>Address</span><input name="address" required value="${escapeHtml(stop.address)}" autocomplete="off"></label>
                 <label class="field"><span>City</span><input name="city" required value="${escapeHtml(stop.city)}" list="cityList" autocomplete="off"></label>
+                <label class="field"><span>Night</span><select name="day">${data.schedule.map(d =>
+                    `<option value="${d.id}"${d.id === currentScheduleId ? ' selected' : ''}>${escapeHtml(d.title)}</option>`).join('')}</select></label>
                 ${stop.fromNeighbor ? '<p class="hint public">The schedule is public. For a friend we invited, a first name or "Friend of the …" may be better than a full name.</p>' : ''}
                 <div class="form-actions">
                     <span class="spacer"></span>
@@ -1536,21 +1538,35 @@
             const f = new FormData(e.target);
             const values = { name: f.get('name').trim(), address: f.get('address').trim(), city: f.get('city').trim() };
             const day = data.schedule.find(d => d.id === currentScheduleId);
+            const toId = f.get('day') || currentScheduleId;          // the night it should be on
+            const toDay = data.schedule.find(d => d.id === toId) || day;
+            const moving = toDay.id !== day.id;
             const isNew = editingStopId === 'new';
             const stopId = isNew ? 's' + Date.now().toString(36) : editingStopId;
+            // put it after the last stop in the same city, otherwise at the end
+            const insert = (stops, stop) => {
+                let at = -1;
+                stops.forEach((s, i) => { if (normalize(s.city) === normalize(stop.city)) at = i; });
+                stops.splice(at >= 0 ? at + 1 : stops.length, 0, stop);
+            };
             const ok = await save(d => {
-                const dd = d.schedule.find(x => x.id === currentScheduleId);
-                if (isNew) {
-                    // put it after the last stop in the same city, otherwise at the end
-                    let at = -1;
-                    dd.stops.forEach((s, i) => { if (normalize(s.city) === normalize(values.city)) at = i; });
-                    dd.stops.splice(at >= 0 ? at + 1 : dd.stops.length, 0, { id: stopId, ...values });
-                } else {
-                    const s = dd.stops.find(x => x.id === stopId);
-                    if (s) Object.assign(s, values);
+                const from = d.schedule.find(x => x.id === day.id);
+                const to = d.schedule.find(x => x.id === toDay.id);
+                if (isNew) { insert(to.stops, { id: stopId, ...values }); return; }
+                const s = from.stops.find(x => x.id === stopId);
+                if (!s) return;
+                Object.assign(s, values);
+                if (moving) {
+                    from.stops = from.stops.filter(x => x !== s);
+                    insert(to.stops, s);
                 }
-            }, `${isNew ? 'Add' : 'Update'} ${values.name} on ${day.title}`);
-            if (ok) { editingStopId = null; stopPrefill = null; renderSchedule(); }
+            }, moving && !isNew ? `Move ${values.name} from ${day.title} to ${toDay.title}`
+                                : `${isNew ? 'Add' : 'Update'} ${values.name} on ${toDay.title}`);
+            if (ok) {
+                editingStopId = null; stopPrefill = null;
+                renderSchedule();
+                if (moving) toast(`${values.name} moved to ${toDay.title}`);
+            }
         });
 
         function focusFirst(sel) { setTimeout(() => { const el = document.querySelector(sel + ' input, ' + sel + ' textarea'); if (el) el.focus(); }, 30); }
