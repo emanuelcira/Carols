@@ -310,16 +310,16 @@
           "city": "Castro Valley"
         },
         {
-          "id": "skyle1222",
-          "name": "Kyle",
-          "address": "35 Ardor Dr",
-          "city": "Orinda"
+          "id": "smxnyz1ei",
+          "name": "Silaghi Family",
+          "address": "262 Cameo Dr",
+          "city": "Danville"
         },
         {
-          "id": "spatrick1222",
-          "name": "Patrick",
-          "address": "4 Southard Ct",
-          "city": "Moraga"
+          "id": "smxnzdl3s",
+          "name": "Steven Garrett",
+          "address": "35 Panorama Ct.",
+          "city": "Danville"
         },
         {
           "id": "smxnyz97i",
@@ -334,22 +334,22 @@
           "city": "Lafayette"
         },
         {
+          "id": "spatrick1222",
+          "name": "Patrick",
+          "address": "4 Southard Ct",
+          "city": "Moraga"
+        },
+        {
+          "id": "skyle1222",
+          "name": "Kyle",
+          "address": "35 Ardor Dr",
+          "city": "Orinda"
+        },
+        {
           "id": "ssabin1222",
           "name": "Sabin",
           "address": "3592 Cranbrook Way",
           "city": "Concord"
-        },
-        {
-          "id": "smxnyz1ei",
-          "name": "Silaghi Family",
-          "address": "262 Cameo Dr",
-          "city": "Danville"
-        },
-        {
-          "id": "smxnzdl3s",
-          "name": "Steven Garrett",
-          "address": "35 Panorama Ct.",
-          "city": "Danville"
         },
         {
           "id": "smxv5ukgv",
@@ -374,15 +374,15 @@
           "city": "Union City"
         },
         {
-          "id": "smxv5tu2x",
-          "name": "Fam. Rusu",
-          "address": "17637 Almond Rd",
-          "city": "Castro Valley"
-        },
-        {
           "id": "smaria1222",
           "name": "Maria",
           "address": "3525 Teeling Ct",
+          "city": "Castro Valley"
+        },
+        {
+          "id": "smxv5tu2x",
+          "name": "Fam. Rusu",
+          "address": "17637 Almond Rd",
           "city": "Castro Valley"
         },
         {
@@ -398,10 +398,10 @@
           "city": "San Ramon"
         },
         {
-          "id": "smx2dat46",
-          "name": "Rauca Family- David and Rachel",
-          "address": "2708 Rio Seco Dr",
-          "city": "Bay Point"
+          "id": "smxlg3a6i",
+          "name": "Blaj Family",
+          "address": "1081 Bollinger Cyn",
+          "city": "Moraga"
         },
         {
           "id": "smxnyzkoh",
@@ -410,10 +410,10 @@
           "city": "Martinez"
         },
         {
-          "id": "smxlg3a6i",
-          "name": "Blaj Family",
-          "address": "1081 Bollinger Cyn",
-          "city": "Moraga"
+          "id": "smx2dat46",
+          "name": "Rauca Family- David and Rachel",
+          "address": "2708 Rio Seco Dr",
+          "city": "Bay Point"
         }
       ]
     }
