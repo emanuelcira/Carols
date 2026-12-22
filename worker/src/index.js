@@ -23,8 +23,8 @@ const MAX_VOTES_PER_IP_PER_SONG = 6;   // a family on one wifi can still star
 const MAX_SUBMISSIONS_PER_IP_PER_HOUR = 5;
 const MAX_PENDING = 200;
 
-// Sign-ups close at the end of December 20 (Pacific time)
-const SIGNUPS_CLOSE_AT = Date.parse('2026-12-21T08:00:00Z');
+// Sign-ups close at the end of December 24 (Pacific time)
+const SIGNUPS_CLOSE_AT = Date.parse('2026-12-25T08:00:00Z');
 const MAX_SIGNUPS_PER_IP_PER_HOUR = 15;
 const MAX_SIGNUPS = 1500;
 
