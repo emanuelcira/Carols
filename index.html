@@ -601,6 +601,8 @@
             font-size: 13px; font-weight: 600; color: var(--text-2);
         }
         .drive-total { font-size: 14px; color: var(--text-2); margin: 0 2px 16px; }
+        .drive-total + .drive-total { margin-top: -10px; font-size: 13px; color: var(--text-3); }
+        .eta { display: block; margin-top: 3px; font-size: 14px; font-weight: 700; color: var(--accent); }
         .drive-total strong { color: var(--text); }
 
         /* Key badge */
@@ -1417,6 +1419,27 @@
             const m = driveMinutes(a, b);
             return m === null ? '' : `<p class="drive">~${fmtDrive(m)} drive</p>`;
         };
+        // Estimated arrival at each stop: the night's start time, plus time at each house
+        // (day.firstStay, then day.stay) and the drives. Stops at the first unknown drive.
+        function arrivals(day, stops) {
+            const m = /^(\d{2}):(\d{2})$/.exec(day.start || '');
+            if (!m) return [];
+            let t = +m[1] * 60 + +m[2];
+            const out = stops.length ? [t] : [];
+            for (let i = 1; i < stops.length; i++) {
+                const d = driveMinutes(stops[i - 1], stops[i]);
+                if (d === null) break;
+                t += (i === 1 ? day.firstStay : day.stay) + d;
+                out.push(t);
+            }
+            return out;
+        }
+        const etaTag = (t) => {
+            if (t === undefined) return '';
+            const r = Math.round(t / 5) * 5 % 1440;   // nearest 5 minutes, and past midnight
+            return `<span class="eta">~${fmtTime(String(Math.floor(r / 60)).padStart(2, '0') + ':' + String(r % 60).padStart(2, '0'))}</span>`;
+        };
+        const stayNote = (day) => day.start ? `<p class="drive-total">Arrival times are estimates: ${day.firstStay} min at the first house, ${day.stay} min at each one after.</p>` : '';
         function driveTotal(stops) {
             const legs = stops.slice(1).map((s, i) => driveMinutes(stops[i], s)).filter(m => m !== null);
             return legs.length ? `<p class="drive-total">About <strong>${fmtDrive(legs.reduce((x, y) => x + y, 0))}</strong> of driving between houses, without traffic.</p>` : '';
@@ -1432,12 +1455,14 @@
             // Reorder mode: one flat list with up/down arrows, saved together
             if (editing && reorderList) {
                 const last = reorderList.length - 1;
+                const eta = arrivals(day, reorderList);
                 scheduleBody.innerHTML = `<p class="hint reorder-hint">Move stops up or down, then tap Save order.</p>` + driveTotal(reorderList) +
                     reorderList.map((stop, i) => `${driveLine(reorderList[i - 1], stop)}<div class="stop reorder-item" data-i="${i}">
                         <span class="stop-num">${i + 1}</span>
                         <span class="stop-main">
                             <span class="stop-name">${escapeHtml(stop.name)}</span>
                             <span class="stop-address">${escapeHtml(stop.address)}, ${escapeHtml(stop.city)}</span>
+                            ${etaTag(eta[i])}
                         </span>
                         <span class="stop-tools">
                             <button class="tool-btn" data-move="-1" data-i="${i}" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>${ICON.up}</button>
@@ -1461,7 +1486,8 @@
             });
 
             let n = 0;
-            let html = driveTotal(day.stops) + groups.map(g => `
+            const eta = arrivals(day, day.stops);
+            let html = driveTotal(day.stops) + (day.stops.length ? stayNote(day) : '') + groups.map(g => `
                 <div class="location-group">
                     ${driveLine(day.stops[day.stops.indexOf(g.stops[0]) - 1], g.stops[0])}
                     <div class="city-name">${escapeHtml(g.city)}</div>
@@ -1473,6 +1499,7 @@
                         const main = `<span class="stop-main">
                                 <span class="stop-name">${escapeHtml(stop.name)}</span>
                                 <span class="stop-address">${escapeHtml(stop.address)}</span>
+                                ${etaTag(eta[n - 1])}
                             </span>`;
                         if (editing) {
                             return `${drive}<div class="stop">${num}${main}

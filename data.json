@@ -293,6 +293,9 @@
       "id": "dec24",
       "title": "December 24th",
       "subtitle": "After Youth Service",
+      "start": "19:45",
+      "firstStay": 30,
+      "stay": 25,
       "stops": [
         {
           "id": "smx2dbeai",
@@ -360,6 +363,9 @@
       "id": "dec25",
       "title": "December 25th",
       "subtitle": "After Evening Service",
+      "start": "19:00",
+      "firstStay": 30,
+      "stay": 25,
       "stops": [
         {
           "id": "smxlg49pm",
