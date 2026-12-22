@@ -594,6 +594,15 @@
         .stop:hover .stop-map { background: var(--accent-hover); }
         .stop-map svg { width: 15px; height: 15px; }
 
+        /* Drive time between two houses */
+        .drive {
+            margin: 6px 0 10px 28px; padding: 3px 0 3px 14px;
+            border-left: 2px dashed var(--border);
+            font-size: 13px; font-weight: 600; color: var(--text-2);
+        }
+        .drive-total { font-size: 14px; color: var(--text-2); margin: 0 2px 16px; }
+        .drive-total strong { color: var(--text); }
+
         /* Key badge */
         .key-badge {
             display: inline-flex;
@@ -1392,6 +1401,27 @@
         let stopPrefill = null;   // values from a sign-up, for "Add to route"
         let reorderList = null;   // while reordering: the stops in their new order (saved in one change)
 
+        // ---------- Drive times between houses ----------
+        // data.drive holds minutes between every pair of known addresses, so the times
+        // follow any reorder. A new or changed address simply shows no time.
+        function driveMinutes(a, b) {
+            const t = data.drive;
+            if (!t || !a || !b) return null;
+            const key = (x) => normalize(x).replace(/[^a-z0-9]/g, '');
+            const at = (stop) => t.addresses.findIndex(x => key(x) === key(stop.address + stop.city));
+            const i = at(a), j = at(b);
+            return i < 0 || j < 0 ? null : Math.max(1, +t.minutes[i].split(',')[j]);
+        }
+        const fmtDrive = (m) => m < 60 ? `${m} min` : `${Math.floor(m / 60)} hr${m % 60 ? ` ${m % 60} min` : ''}`;
+        const driveLine = (a, b) => {
+            const m = driveMinutes(a, b);
+            return m === null ? '' : `<p class="drive">~${fmtDrive(m)} drive</p>`;
+        };
+        function driveTotal(stops) {
+            const legs = stops.slice(1).map((s, i) => driveMinutes(stops[i], s)).filter(m => m !== null);
+            return legs.length ? `<p class="drive-total">About <strong>${fmtDrive(legs.reduce((x, y) => x + y, 0))}</strong> of driving between houses, without traffic.</p>` : '';
+        }
+
         function renderSchedule() {
             const day = data.schedule.find(d => d.id === currentScheduleId);
             if (!day) { scheduleTitle.textContent = 'Schedule'; scheduleBody.innerHTML = '<p class="muted">No schedule yet.</p>'; return; }
@@ -1402,8 +1432,8 @@
             // Reorder mode: one flat list with up/down arrows, saved together
             if (editing && reorderList) {
                 const last = reorderList.length - 1;
-                scheduleBody.innerHTML = `<p class="hint reorder-hint">Move stops up or down, then tap Save order.</p>` +
-                    reorderList.map((stop, i) => `<div class="stop reorder-item" data-i="${i}">
+                scheduleBody.innerHTML = `<p class="hint reorder-hint">Move stops up or down, then tap Save order.</p>` + driveTotal(reorderList) +
+                    reorderList.map((stop, i) => `${driveLine(reorderList[i - 1], stop)}<div class="stop reorder-item" data-i="${i}">
                         <span class="stop-num">${i + 1}</span>
                         <span class="stop-main">
                             <span class="stop-name">${escapeHtml(stop.name)}</span>
@@ -1431,26 +1461,28 @@
             });
 
             let n = 0;
-            let html = groups.map(g => `
+            let html = driveTotal(day.stops) + groups.map(g => `
                 <div class="location-group">
+                    ${driveLine(day.stops[day.stops.indexOf(g.stops[0]) - 1], g.stops[0])}
                     <div class="city-name">${escapeHtml(g.city)}</div>
-                    ${g.stops.map(stop => {
+                    ${g.stops.map((stop, k) => {
                         n++;
-                        if (editing && editingStopId === stop.id) return stopForm(stop, n);
+                        const drive = k ? driveLine(g.stops[k - 1], stop) : '';
+                        if (editing && editingStopId === stop.id) return drive + stopForm(stop, n);
                         const num = `<span class="stop-num">${n}</span>`;
                         const main = `<span class="stop-main">
                                 <span class="stop-name">${escapeHtml(stop.name)}</span>
                                 <span class="stop-address">${escapeHtml(stop.address)}</span>
                             </span>`;
                         if (editing) {
-                            return `<div class="stop">${num}${main}
+                            return `${drive}<div class="stop">${num}${main}
                                 <span class="stop-tools">
                                     <button class="tool-btn" data-edit-stop="${stop.id}" aria-label="Edit stop">${ICON.pencil}</button>
                                     <button class="tool-btn danger" data-delete-stop="${stop.id}" aria-label="Delete stop">${ICON.trash}</button>
                                 </span></div>`;
                         }
                         const url = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(stop.address + ', ' + stop.city + ', CA');
-                        return `<a class="stop" href="${url}" target="_blank" rel="noopener">${num}${main}
+                        return `${drive}<a class="stop" href="${url}" target="_blank" rel="noopener">${num}${main}
                             <span class="stop-map">${ICON.map}Open in Maps</span></a>`;
                     }).join('')}
                 </div>`).join('');
