@@ -304,28 +304,16 @@
           "city": "Castro Valley"
         },
         {
-          "id": "smx2dbo2j",
-          "name": "Schofield Family",
-          "address": "4724 Mira Vista Drive",
-          "city": "Castro Valley"
-        },
-        {
           "id": "smxnzd4dh",
           "name": "Gheorgiyesh Family",
           "address": "3700 Carlwyn Ct",
           "city": "Castro Valley"
         },
         {
-          "id": "smxnyz1ei",
-          "name": "Silaghi Family",
-          "address": "262 Cameo Dr",
-          "city": "Danville"
-        },
-        {
-          "id": "smxnzdl3s",
-          "name": "Steven Garrett",
-          "address": "35 Panorama Ct.",
-          "city": "Danville"
+          "id": "skyle1222",
+          "name": "Kyle",
+          "address": "35 Ardor Dr",
+          "city": "Orinda"
         },
         {
           "id": "smxnyz97i",
@@ -340,16 +328,22 @@
           "city": "Lafayette"
         },
         {
-          "id": "skyle1222",
-          "name": "Kyle",
-          "address": "35 Ardor Dr",
-          "city": "Orinda"
-        },
-        {
           "id": "ssabin1222",
           "name": "Sabin",
           "address": "3592 Cranbrook Way",
           "city": "Concord"
+        },
+        {
+          "id": "smxnyz1ei",
+          "name": "Silaghi Family",
+          "address": "262 Cameo Dr",
+          "city": "Danville"
+        },
+        {
+          "id": "smxnzdl3s",
+          "name": "Steven Garrett",
+          "address": "35 Panorama Ct.",
+          "city": "Danville"
         },
         {
           "id": "smxv5ukgv",
