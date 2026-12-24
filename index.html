@@ -1441,7 +1441,7 @@
             data = await res.json();
         }
 
-        // ---------- Important notices (parking and so on) ----------
+        // ---------- Announcements (general or parking) ----------
         // Saved in data.json as notices: [{ id, title, text, day }], day is 'dec24', 'dec25'
         // or '' for both nights. All show on the home page, and on the schedule of their night.
         // Anyone who can save in edit mode can add, change and delete them.
@@ -1458,11 +1458,15 @@
                     ${tools !== null && night ? `<span class="notice-night">${escapeHtml(night.title)}</span>` : ''}
                 </span>${tools || ''}</div>`;
         }
+        const NOTICE_TITLES = ['Announcement', 'Parking'];
         function noticeForm(x) {
+            // keep an older title that is not one of the choices
+            const titles = NOTICE_TITLES.includes(x.title) ? NOTICE_TITLES : [x.title, ...NOTICE_TITLES];
             return `<form class="stop-form" id="noticeForm">
-                <div class="form-head">${x.id ? 'Edit notice' : 'New notice'}</div>
-                <label class="field"><span>Title</span><input name="title" required maxlength="80" value="${escapeHtml(x.title)}" autocomplete="off"></label>
-                <label class="field"><span>Details</span><textarea name="text" required maxlength="600" placeholder="e.g. Park on the street, not in the driveway">${escapeHtml(x.text)}</textarea></label>
+                <div class="form-head">${x.id ? 'Edit announcement' : 'New announcement'}</div>
+                <label class="field"><span>Title</span><select name="title">${titles.map(t =>
+                    `<option${t === x.title ? ' selected' : ''}>${escapeHtml(t)}</option>`).join('')}</select></label>
+                <label class="field"><span>Description</span><textarea name="text" required maxlength="600" placeholder="What should everyone know?">${escapeHtml(x.text)}</textarea></label>
                 <label class="field"><span>Night</span><select name="day"><option value="">Both nights</option>${data.schedule.map(d =>
                     `<option value="${d.id}"${d.id === x.day ? ' selected' : ''}>${escapeHtml(d.title)}</option>`).join('')}</select></label>
                 <div class="form-actions">
@@ -1477,12 +1481,12 @@
             let html = (data.notices || []).map(x => {
                 if (editing && editingNoticeId === x.id) return noticeForm(x);
                 return noticeCard(x, !editing ? '' : `<span class="stop-tools">
-                    <button class="tool-btn" data-edit-notice="${escapeHtml(x.id)}" aria-label="Edit notice">${ICON.pencil}</button>
-                    <button class="tool-btn danger" data-delete-notice="${escapeHtml(x.id)}" aria-label="Delete notice">${ICON.trash}</button></span>`);
+                    <button class="tool-btn" data-edit-notice="${escapeHtml(x.id)}" aria-label="Edit announcement">${ICON.pencil}</button>
+                    <button class="tool-btn danger" data-delete-notice="${escapeHtml(x.id)}" aria-label="Delete announcement">${ICON.trash}</button></span>`);
             }).join('');
             if (editing) {
-                html += editingNoticeId === 'new' ? noticeForm({ title: 'Parking', text: '', day: '' })
-                    : '<button class="add-btn" id="addNoticeBtn"><span>+</span> Add parking notice</button>';
+                html += editingNoticeId === 'new' ? noticeForm({ title: 'Announcement', text: '', day: '' })
+                    : '<button class="add-btn" id="addNoticeBtn"><span>+</span> Add announcement</button>';
             }
             $('notices').innerHTML = html;
         }
@@ -1500,22 +1504,22 @@
             if (e.target.closest('[data-cancel-notice]')) { editingNoticeId = null; renderNotices(); return; }
             if (del) {
                 const x = (data.notices || []).find(n => n.id === del.dataset.deleteNotice);
-                if (!x || !confirm(`Delete the notice "${x.title}"?`)) return;
-                await save(d => { d.notices = (d.notices || []).filter(n => n.id !== x.id); }, `Remove notice: ${x.title}`);
+                if (!x || !confirm(`Delete this announcement?\n\n${x.title}: ${x.text}`)) return;
+                await save(d => { d.notices = (d.notices || []).filter(n => n.id !== x.id); }, `Remove announcement: ${x.title}`);
             }
         });
         $('notices').addEventListener('submit', async (e) => {
             e.preventDefault();
             const f = new FormData(e.target);
             const values = { title: f.get('title').trim(), text: f.get('text').trim(), day: f.get('day') };
-            if (!values.title || !values.text) { toast('Add a title and the details', true); return; }
+            if (!values.title || !values.text) { toast('Add a description', true); return; }
             const isNew = editingNoticeId === 'new';
             const id = isNew ? 'n' + Date.now().toString(36) : editingNoticeId;
             const ok = await save(d => {
                 d.notices = d.notices || [];
                 const x = d.notices.find(n => n.id === id);
                 if (x) Object.assign(x, values); else d.notices.push({ id, ...values });
-            }, `${isNew ? 'Add' : 'Update'} notice: ${values.title}`);
+            }, `${isNew ? 'Add' : 'Update'} announcement: ${values.title}`);
             if (ok) { editingNoticeId = null; renderNotices(); }
         });
 
