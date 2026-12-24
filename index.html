@@ -1697,13 +1697,18 @@
             carolList.appendChild(frag);
         }
 
+        // Search ignores accents, punctuation and line breaks. Words with a dash or
+        // apostrophe match written together or apart: "s-a", "sa" and "s a".
+        const plain = (s, dash) => normalize(s).replace(/['’‘`´\-‐‑–]/g, dash).replace(/[^a-z0-9]+/g, ' ').trim();
+        const searchForms = (s) => [plain(s, ''), plain(s, ' ')];
+
         function filterCarols() {
-            const term = normalize(searchBox.value.trim());
+            const term = searchForms(searchBox.value);
             clearSearch.classList.toggle('visible', searchBox.value.length > 0);
 
             let filtered = allSongs();
             if (currentFilter !== 'all') filtered = filtered.filter(c => c.language === currentFilter);
-            if (term) filtered = filtered.filter(c => normalize(c.title).includes(term) || normalize(c.lyrics).includes(term));
+            if (term[1]) filtered = filtered.filter(c => [c.title, c.lyrics].some(text => searchForms(text).some((form, i) => form.includes(term[i]))));
             if (sortMode === 'top') {
                 const order = new Map(allSongs().map((s, i) => [s, i]));
                 filtered = [...filtered].sort((a, b) =>
