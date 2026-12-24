@@ -1212,6 +1212,27 @@
             toastTimer = setTimeout(() => el.classList.remove('show'), isError ? 6000 : 3500);
         }
 
+        // ---------- Keep the screen on while a song is open ----------
+        // The phone drops the lock when the page is hidden, so it is asked for again on return.
+        let wakeLock = null, wakeAsking = false;
+        const singing = () => openSheet === modal && document.visibilityState === 'visible';
+        async function keepAwake() {
+            if (!('wakeLock' in navigator) || wakeAsking) return;
+            if (!singing()) {
+                if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+                return;
+            }
+            if (wakeLock && !wakeLock.released) return;
+            wakeAsking = true;
+            try { wakeLock = await navigator.wakeLock.request('screen'); }
+            catch (e) { wakeLock = null; /* low battery mode can refuse it */ }
+            wakeAsking = false;
+            if (wakeLock && !singing()) keepAwake();   // closed while asking
+        }
+        document.addEventListener('visibilitychange', keepAwake);
+        // Some phones only allow it from a tap, so tapping in an open song asks again
+        document.addEventListener('click', keepAwake);
+
         // ---------- Sheets + Android back button ----------
         let openSheet = null;
         function showSheet(el) {
@@ -1220,11 +1241,13 @@
             openSheet = el;
             el.classList.add('active');
             document.body.style.overflow = 'hidden';
+            keepAwake();
         }
         function hideSheet(fromPopstate) {
             if (!openSheet) return;
             openSheet.classList.remove('active');
             openSheet = null;
+            keepAwake();
             document.body.style.overflow = '';
             if (!fromPopstate && history.state && history.state.sheet) history.back();
         }
@@ -2257,6 +2280,9 @@
         document.querySelectorAll('.js-smaller').forEach(b => b.onclick = () => { if (sizeIndex > 0) { sizeIndex--; applySize(); } });
         document.querySelectorAll('.js-larger').forEach(b => b.onclick = () => { if (sizeIndex < SIZES.length - 1) { sizeIndex++; applySize(); } });
         applySize();
+
+        // ---------- Works without signal after the first visit ----------
+        if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
         // ---------- Start ----------
         if (new URLSearchParams(location.search).has('edit') || store.get('carols-edit')) {
