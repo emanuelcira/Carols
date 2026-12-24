@@ -956,7 +956,7 @@
 
         <div class="list-head">
             <div class="sort-toggle" role="group" aria-label="Sort">
-                <button class="active" id="sortAz">A–Z</button>
+                <button class="active" id="sortAz" aria-label="In number order">1–…</button>
                 <button id="sortTop">Most requested</button>
             </div>
             <button class="add-carol-btn" id="addSongBtn" aria-label="Add a carol" title="Add a carol">
@@ -1705,6 +1705,8 @@
 
         function filterCarols() {
             const term = searchForms(searchBox.value);
+            // Always 1 to the last song number, including carols people add
+            $('sortAz').textContent = '1–' + allSongs().length;
             clearSearch.classList.toggle('visible', searchBox.value.length > 0);
 
             let filtered = allSongs();
