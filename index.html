@@ -755,6 +755,30 @@
         body.saving .btn.primary::after { content: '…'; }
         .muted { color: var(--text-3); font-size: 15px; }
 
+        /* Important notices (parking and so on) */
+        .notices:not(:empty) { margin-bottom: 24px; }
+        #scheduleBody .notices:not(:empty) { margin-bottom: 16px; }
+        .notice {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px;
+            margin-bottom: 8px;
+            border-radius: var(--radius);
+            background: #fff4d6;
+            border: 1.5px solid #e2a917;
+            color: #3d2c00;
+        }
+        .notice > svg { width: 22px; height: 22px; flex-shrink: 0; margin-top: 1px; color: #9a6b00; }
+        .notice-main { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+        .notice-title { display: block; font-size: 16px; font-weight: 700; }
+        .notice-text { display: block; font-size: 16px; line-height: 1.45; white-space: pre-line; margin-top: 2px; }
+        .notice-night { display: block; font-size: 13px; font-weight: 600; margin-top: 6px; color: #7a5600; }
+        :root[data-theme="dark"] .notice { background: #33290f; border-color: #a87c14; color: #fff1cc; }
+        :root[data-theme="dark"] .notice > svg, :root[data-theme="dark"] .notice-night { color: #f0c04a; }
+        .notices .add-btn { margin-top: 0; }
+        #noticeForm textarea { min-height: 96px; }
+
         /* Token dialog */
         .sheet.dialog { z-index: 1500; }
         .sheet.dialog.active { align-items: center; padding: 16px; }
@@ -919,6 +943,8 @@
             <img class="logo logo-dark" src="logo-white.png" alt="RBCSF">
             <h1>RBCSF Caroling 2026</h1>
         </header>
+
+        <div class="notices" id="notices" aria-live="polite"></div>
 
         <p class="section-label">Program / Schedule</p>
         <div class="schedule-buttons">
@@ -1273,6 +1299,8 @@
             document.body.classList.toggle('editing', on);
             if (on) store.set('carols-edit', '1'); else store.remove('carols-edit');
             filterCarols();
+            editingNoticeId = null;
+            renderNotices();
             if (openSheet === modal && currentIndex >= 0) openCarol(currentIndex);
             if (openSheet === scheduleModal && currentScheduleId) renderSchedule();
         }
@@ -1376,6 +1404,8 @@
                         data = latest.data;
                         fillCityList();
                         filterCarols();
+                        lastSaveAt = Date.now();
+                        if (!editingNoticeId) renderNotices();   // keep a notice that is being written
                         toast('Saved. Live for everyone in about a minute.');
                         return true;
                     }
@@ -1410,6 +1440,101 @@
             if (!res.ok) throw new Error('HTTP ' + res.status);
             data = await res.json();
         }
+
+        // ---------- Important notices (parking and so on) ----------
+        // Saved in data.json as notices: [{ id, title, text, day }], day is 'dec24', 'dec25'
+        // or '' for both nights. All show on the home page, and on the schedule of their night.
+        // Anyone who can save in edit mode can add, change and delete them.
+        let editingNoticeId = null; // notice id, 'new', or null
+        let lastSaveAt = 0;
+        const NOTICE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>';
+
+        function noticeCard(x, tools) {
+            const night = data.schedule.find(d => d.id === x.day);
+            return `<div class="notice">${NOTICE_ICON}
+                <span class="notice-main">
+                    <span class="notice-title">${escapeHtml(x.title)}</span>
+                    <span class="notice-text">${escapeHtml(x.text)}</span>
+                    ${tools !== null && night ? `<span class="notice-night">${escapeHtml(night.title)}</span>` : ''}
+                </span>${tools || ''}</div>`;
+        }
+        function noticeForm(x) {
+            return `<form class="stop-form" id="noticeForm">
+                <div class="form-head">${x.id ? 'Edit notice' : 'New notice'}</div>
+                <label class="field"><span>Title</span><input name="title" required maxlength="80" value="${escapeHtml(x.title)}" autocomplete="off"></label>
+                <label class="field"><span>Details</span><textarea name="text" required maxlength="600" placeholder="e.g. Park on the street, not in the driveway">${escapeHtml(x.text)}</textarea></label>
+                <label class="field"><span>Night</span><select name="day"><option value="">Both nights</option>${data.schedule.map(d =>
+                    `<option value="${d.id}"${d.id === x.day ? ' selected' : ''}>${escapeHtml(d.title)}</option>`).join('')}</select></label>
+                <div class="form-actions">
+                    <span class="spacer"></span>
+                    <button type="button" class="btn" data-cancel-notice>Cancel</button>
+                    <button type="submit" class="btn primary">Save</button>
+                </div>
+            </form>`;
+        }
+        function renderNotices() {
+            const editing = isEditing();
+            let html = (data.notices || []).map(x => {
+                if (editing && editingNoticeId === x.id) return noticeForm(x);
+                return noticeCard(x, !editing ? '' : `<span class="stop-tools">
+                    <button class="tool-btn" data-edit-notice="${escapeHtml(x.id)}" aria-label="Edit notice">${ICON.pencil}</button>
+                    <button class="tool-btn danger" data-delete-notice="${escapeHtml(x.id)}" aria-label="Delete notice">${ICON.trash}</button></span>`);
+            }).join('');
+            if (editing) {
+                html += editingNoticeId === 'new' ? noticeForm({ title: 'Parking', text: '', day: '' })
+                    : '<button class="add-btn" id="addNoticeBtn"><span>+</span> Add parking notice</button>';
+            }
+            $('notices').innerHTML = html;
+        }
+        const nightNotices = (dayId) => {
+            const list = (data.notices || []).filter(x => !x.day || x.day === dayId);
+            return list.length ? `<div class="notices">${list.map(x => noticeCard(x, null)).join('')}</div>` : '';
+        };
+
+        $('notices').addEventListener('click', async (e) => {
+            const focusText = () => setTimeout(() => { const t = document.querySelector('#noticeForm textarea'); if (t) t.focus(); }, 30);
+            const edit = e.target.closest('[data-edit-notice]');
+            const del = e.target.closest('[data-delete-notice]');
+            if (e.target.closest('#addNoticeBtn')) { editingNoticeId = 'new'; renderNotices(); focusText(); return; }
+            if (edit) { editingNoticeId = edit.dataset.editNotice; renderNotices(); focusText(); return; }
+            if (e.target.closest('[data-cancel-notice]')) { editingNoticeId = null; renderNotices(); return; }
+            if (del) {
+                const x = (data.notices || []).find(n => n.id === del.dataset.deleteNotice);
+                if (!x || !confirm(`Delete the notice "${x.title}"?`)) return;
+                await save(d => { d.notices = (d.notices || []).filter(n => n.id !== x.id); }, `Remove notice: ${x.title}`);
+            }
+        });
+        $('notices').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const f = new FormData(e.target);
+            const values = { title: f.get('title').trim(), text: f.get('text').trim(), day: f.get('day') };
+            if (!values.title || !values.text) { toast('Add a title and the details', true); return; }
+            const isNew = editingNoticeId === 'new';
+            const id = isNew ? 'n' + Date.now().toString(36) : editingNoticeId;
+            const ok = await save(d => {
+                d.notices = d.notices || [];
+                const x = d.notices.find(n => n.id === id);
+                if (x) Object.assign(x, values); else d.notices.push({ id, ...values });
+            }, `${isNew ? 'Add' : 'Update'} notice: ${values.title}`);
+            if (ok) { editingNoticeId = null; renderNotices(); }
+        });
+
+        // Phones that already have the site open pick up new and deleted notices by themselves.
+        // Not while editing or right after a save, when the public copy can still be the old one.
+        async function refreshNotices() {
+            if (document.visibilityState !== 'visible' || isEditing() || Date.now() - lastSaveAt < 180000) return;
+            try {
+                const res = await fetch(DATA_FILE + '?t=' + Date.now(), { cache: 'no-store' });
+                if (!res.ok) return;
+                const fresh = (await res.json()).notices || [];
+                if (isEditing() || JSON.stringify(fresh) === JSON.stringify(data.notices || [])) return;
+                data.notices = fresh;
+                renderNotices();
+                if (openSheet === scheduleModal && currentScheduleId) renderSchedule();
+            } catch (e) { /* offline: keep what is showing */ }
+        }
+        setInterval(refreshNotices, 60000);
+        document.addEventListener('visibilitychange', refreshNotices);
 
         // ---------- Schedule ----------
         function openSchedule(id) {
@@ -1545,7 +1670,7 @@
                     : `<button class="add-btn" id="addStopBtn"><span>+</span> Add stop</button>` +
                       (day.stops.length > 1 ? `<button class="add-btn" id="reorderBtn">${ICON.updown} Reorder stops</button>` : '');
             }
-            scheduleBody.innerHTML = html;
+            scheduleBody.innerHTML = nightNotices(day.id) + html;
         }
 
         function stopForm(stop, n) {
@@ -2299,7 +2424,7 @@
         }
         resultCount.textContent = 'Loading…';
         loadData()
-            .then(() => { fillCityList(); filterCarols(); loadStars(); loadCommunity(); })
+            .then(() => { fillCityList(); filterCarols(); renderNotices(); loadStars(); loadCommunity(); })
             .catch(err => {
                 console.error(err);
                 resultCount.textContent = '';
