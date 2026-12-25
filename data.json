@@ -374,12 +374,6 @@
           "city": "Moraga"
         },
         {
-          "id": "sploscariu1222",
-          "name": "Fam. Ploscariu",
-          "address": "3007 Bernard Ave",
-          "city": "San Ramon"
-        },
-        {
           "id": "smxlg44ed",
           "name": "Fairbanks Family",
           "address": "15 Molina Ct",
@@ -389,6 +383,12 @@
           "id": "smxlg543v",
           "name": "Nijjar Family",
           "address": "328 Cardona Circle",
+          "city": "San Ramon"
+        },
+        {
+          "id": "sploscariu1222",
+          "name": "Fam. Ploscariu",
+          "address": "3007 Bernard Ave",
           "city": "San Ramon"
         },
         {
