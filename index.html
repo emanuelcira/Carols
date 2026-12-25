@@ -1523,22 +1523,80 @@
             if (ok) { editingNoticeId = null; renderNotices(); }
         });
 
-        // Phones that already have the site open pick up new and deleted notices by themselves.
-        // Not while editing or right after a save, when the public copy can still be the old one.
-        async function refreshNotices() {
-            if (document.visibilityState !== 'visible' || isEditing() || Date.now() - lastSaveAt < 180000) return;
-            try {
-                const res = await fetch(DATA_FILE + '?t=' + Date.now(), { cache: 'no-store' });
-                if (!res.ok) return;
-                const fresh = (await res.json()).notices || [];
-                if (isEditing() || JSON.stringify(fresh) === JSON.stringify(data.notices || [])) return;
-                data.notices = fresh;
-                renderNotices();
-                if (openSheet === scheduleModal && currentScheduleId) renderSchedule();
-            } catch (e) { /* offline: keep what is showing */ }
+        // ---------- Open phones update by themselves ----------
+        // Every 30 seconds, and when someone comes back to the page: new houses, order, times,
+        // songs and announcements appear without a refresh. What is open stays open, at the
+        // same place, and nothing changes while someone is typing or moving stops.
+        const busy = () => saving || sending || editingNoticeId ||
+            (openSheet === scheduleModal && (editingStopId || reorderList)) || (openSheet === modal && editingSongId);
+
+        async function newestData() {
+            const token = store.get('carols-gh-token');
+            if (token && isEditing()) return (await ghRead(token)).data;
+            if (Date.now() - lastSaveAt < 180000) return null;   // the public copy can still be the old one
+            const res = await fetch(DATA_FILE + '?t=' + Date.now(), { cache: 'no-store' });
+            return res.ok ? res.json() : null;
         }
-        setInterval(refreshNotices, 60000);
-        document.addEventListener('visibilitychange', refreshNotices);
+
+        let refreshing = false;
+        async function refreshData() {
+            if (document.visibilityState !== 'visible' || refreshing || busy() || !data.songs.length) return;
+            refreshing = true;
+            const before = data;
+            try {
+                const [fresh, added] = await Promise.all([
+                    newestData().catch(() => null),
+                    api('/submissions').then(x => x.submissions).catch(() => null)
+                ]);
+                if (busy() || data !== before) return;   // started typing, or saved, in the meantime
+                const next = fresh || data;
+                const inData = new Set(next.songs.map(s => s.id));
+                const community = added ? added.map(toCommunitySong).filter(s => !inData.has(s.id)) : communitySongs;
+                const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+                if (same(next, data) && same(community, communitySongs)) return;
+                showNewData(next, community);
+            } finally { refreshing = false; }
+        }
+
+        function showNewData(next, community) {
+            const open = openSheet === modal ? visibleSongs[currentIndex] : null;
+            const pageY = window.scrollY, lyricsY = lyricsBody.scrollTop, scheduleY = scheduleBody.scrollTop;
+            data = next;
+            communitySongs = community;
+            fillCityList();
+            filterCarols();
+            renderNotices();
+            window.scrollTo(0, pageY);
+            if (open) {
+                let i = visibleSongs.findIndex(s => s.id === open.id);
+                if (i < 0) { visibleSongs = allSongs(); i = visibleSongs.findIndex(s => s.id === open.id); }
+                if (i < 0) hideSheet();   // the song was deleted
+                else { openCarol(i); lyricsBody.scrollTop = lyricsY; }
+            }
+            if (openSheet === scheduleModal && currentScheduleId) { renderSchedule(); scheduleBody.scrollTop = scheduleY; }
+        }
+
+        // When the site itself changes, not just the songs or houses, reload once nothing is open
+        const ownCode = document.currentScript.textContent;
+        async function refreshPage() {
+            const idle = () => document.visibilityState === 'visible' && !openSheet && !busy() && !searchBox.value;
+            try {
+                const last = +sessionStorage.getItem('carols-reloaded') || 0;
+                if (!idle() || Date.now() - last < 600000) return;   // at most once every 10 minutes
+                const res = await fetch('./?t=' + Date.now(), { cache: 'no-store' });
+                const html = res.ok ? await res.text() : '';
+                if (!html.includes('</html>') || html.includes(ownCode) || !idle()) return;
+                sessionStorage.setItem('carols-reloaded', Date.now());
+                location.reload();
+            } catch (e) { /* offline, or no storage: keep this page */ }
+        }
+
+        setInterval(refreshData, 30000);
+        setInterval(refreshPage, 120000);
+        const cameBack = () => { if (document.visibilityState === 'visible') { refreshData(); refreshPage(); } };
+        document.addEventListener('visibilitychange', cameBack);
+        window.addEventListener('online', cameBack);
+        window.addEventListener('pageshow', (e) => { if (e.persisted) cameBack(); });
 
         // ---------- Schedule ----------
         function openSchedule(id) {
