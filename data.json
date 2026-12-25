@@ -368,6 +368,12 @@
           "city": "Castro Valley"
         },
         {
+          "id": "smxlg3a6i",
+          "name": "Blaj Family",
+          "address": "1081 Bollinger Cyn",
+          "city": "Moraga"
+        },
+        {
           "id": "sploscariu1222",
           "name": "Fam. Ploscariu",
           "address": "3007 Bernard Ave",
@@ -384,12 +390,6 @@
           "name": "Nijjar Family",
           "address": "328 Cardona Circle",
           "city": "San Ramon"
-        },
-        {
-          "id": "smxlg3a6i",
-          "name": "Blaj Family",
-          "address": "1081 Bollinger Cyn",
-          "city": "Moraga"
         },
         {
           "id": "smxnyzkoh",
