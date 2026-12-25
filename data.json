@@ -450,5 +450,12 @@
       "22,25,22,17,17,29,24,35,31,24,8,7,41,33,36,30,19,35,0"
     ]
   },
-  "notices": []
+  "notices": [
+    {
+      "id": "nmy2lcljd",
+      "title": "Announcement",
+      "text": "Silaghi canceled. Head to Steven Garrett",
+      "day": "dec24"
+    }
+  ]
 }
