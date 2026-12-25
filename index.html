@@ -1592,7 +1592,7 @@
             const r = Math.round(t / 5) * 5 % 1440;   // nearest 5 minutes, and past midnight
             return `<span class="eta">~${fmtTime(String(Math.floor(r / 60)).padStart(2, '0') + ':' + String(r % 60).padStart(2, '0'))}</span>`;
         };
-        const stayNote = (day) => day.start ? `<p class="drive-total">Arrival times are estimates: ${day.firstStay} min at the first house, ${day.stay} min at each one after.</p>` : '';
+        const stayNote = (day) => day.start ? `<p class="drive-total">Arrival times are estimates: ${day.firstStay === day.stay ? `${day.stay} min at each house` : `${day.firstStay} min at the first house, ${day.stay} min at each one after`}.</p>` : '';
         function driveTotal(stops) {
             const legs = stops.slice(1).map((s, i) => driveMinutes(stops[i], s)).filter(m => m !== null);
             return legs.length ? `<p class="drive-total">About <strong>${fmtDrive(legs.reduce((x, y) => x + y, 0))}</strong> of driving between houses, without traffic.</p>` : '';

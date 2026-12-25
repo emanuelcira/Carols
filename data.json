@@ -346,8 +346,8 @@
       "title": "December 25th",
       "subtitle": "After Evening Service",
       "start": "19:00",
-      "firstStay": 30,
-      "stay": 25,
+      "firstStay": 20,
+      "stay": 20,
       "stops": [
         {
           "id": "smxlg49pm",
