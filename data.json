@@ -350,6 +350,12 @@
       "stay": 20,
       "stops": [
         {
+          "id": "smy3gdilx",
+          "name": "Apartment Complex",
+          "address": "1664 Maubert Ct",
+          "city": "San Leandro"
+        },
+        {
           "id": "smxlg49pm",
           "name": "Rita's Family",
           "address": "3146 San Angelo Way",
@@ -360,12 +366,6 @@
           "name": "Fam. Rusu",
           "address": "17637 Almond Rd",
           "city": "Castro Valley"
-        },
-        {
-          "id": "smy3gdilx",
-          "name": "Apartment Complex",
-          "address": "1664 Maubert Ct",
-          "city": "San Leandro"
         },
         {
           "id": "smxlg3a6i",
