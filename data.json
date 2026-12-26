@@ -350,6 +350,24 @@
       "stay": 20,
       "stops": [
         {
+          "id": "smxlg49pm",
+          "name": "Rita's Family",
+          "address": "3146 San Angelo Way",
+          "city": "Union City"
+        },
+        {
+          "id": "smxv5tu2x",
+          "name": "Fam. Rusu",
+          "address": "17637 Almond Rd",
+          "city": "Castro Valley"
+        },
+        {
+          "id": "smy3gdilx",
+          "name": "Apartment Complex",
+          "address": "1664 Maubert Ct",
+          "city": "San Leandro"
+        },
+        {
           "id": "smxlg3a6i",
           "name": "Blaj Family",
           "address": "1081 Bollinger Cyn",
@@ -378,24 +396,6 @@
           "name": "Fam. Ploscariu",
           "address": "3007 Bernard Ave",
           "city": "San Ramon"
-        },
-        {
-          "id": "smxlg49pm",
-          "name": "Rita's Family",
-          "address": "3146 San Angelo Way",
-          "city": "Union City"
-        },
-        {
-          "id": "smxv5tu2x",
-          "name": "Fam. Rusu",
-          "address": "17637 Almond Rd",
-          "city": "Castro Valley"
-        },
-        {
-          "id": "smy3gdilx",
-          "name": "Apartment Complex",
-          "address": "1664 Maubert Ct",
-          "city": "San Leandro"
         },
         {
           "id": "smxnyzkoh",
