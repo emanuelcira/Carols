@@ -350,34 +350,22 @@
       "stay": 20,
       "stops": [
         {
-          "id": "smxlg49pm",
-          "name": "Rita's Family",
-          "address": "3146 San Angelo Way",
-          "city": "Union City"
-        },
-        {
-          "id": "smy3gdilx",
-          "name": "Apartment Complex",
-          "address": "1664 Maubert Ct",
-          "city": "San Leandro"
-        },
-        {
-          "id": "smxv5tu2x",
-          "name": "Fam. Rusu",
-          "address": "17637 Almond Rd",
-          "city": "Castro Valley"
-        },
-        {
-          "id": "smxlg543v",
-          "name": "Nijjar Family",
-          "address": "328 Cardona Circle",
-          "city": "San Ramon"
+          "id": "smxlg3a6i",
+          "name": "Blaj Family",
+          "address": "1081 Bollinger Cyn",
+          "city": "Moraga"
         },
         {
           "id": "ssilaghi1225",
           "name": "Silaghi Family",
           "address": "262 Cameo Dr",
           "city": "Danville"
+        },
+        {
+          "id": "smxlg543v",
+          "name": "Nijjar Family",
+          "address": "328 Cardona Circle",
+          "city": "San Ramon"
         },
         {
           "id": "smxlg44ed",
@@ -392,10 +380,22 @@
           "city": "San Ramon"
         },
         {
-          "id": "smxlg3a6i",
-          "name": "Blaj Family",
-          "address": "1081 Bollinger Cyn",
-          "city": "Moraga"
+          "id": "smxlg49pm",
+          "name": "Rita's Family",
+          "address": "3146 San Angelo Way",
+          "city": "Union City"
+        },
+        {
+          "id": "smxv5tu2x",
+          "name": "Fam. Rusu",
+          "address": "17637 Almond Rd",
+          "city": "Castro Valley"
+        },
+        {
+          "id": "smy3gdilx",
+          "name": "Apartment Complex",
+          "address": "1664 Maubert Ct",
+          "city": "San Leandro"
         },
         {
           "id": "smxnyzkoh",
