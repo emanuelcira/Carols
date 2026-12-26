@@ -356,16 +356,16 @@
           "city": "San Leandro"
         },
         {
-          "id": "smxlg49pm",
-          "name": "Rita's Family",
-          "address": "7227 Author Street",
-          "city": "Oakland"
-        },
-        {
           "id": "smxv5tu2x",
           "name": "Fam. Rusu",
           "address": "17637 Almond Rd",
           "city": "Castro Valley"
+        },
+        {
+          "id": "smxlg49pm",
+          "name": "Rita's Family",
+          "address": "7227 Author Street",
+          "city": "Oakland"
         },
         {
           "id": "smxlg3a6i",
